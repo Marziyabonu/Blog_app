@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h1 class="display-4">{{ post.title }}</h1>
+            <p class="text-muted">
+                <i class="fas fa-user"></i> Muallif: {{ post.author.username }} |
+                <i class="fas fa-calendar-alt"></i> Sana: {{ post.created_at|date:"d-M, Y" }} |
+                <i class="fas fa-eye"></i> Ko'rildi: {{ post.views_count }}
+            </p>
+            <hr>
+
+            {% if post.image %}
+                <div class="text-center mb-4">
+                    <img src="{{ post.image.url }}" class="img-fluid rounded shadow" alt="{{ post.title }}" style="max-height: 500px; width: 100%; object-fit: cover;">
+                </div>
+            {% endif %}
+
+            <div class="lead mb-5" style="white-space: pre-wrap;">
+                {{ post.content|linebreaks }}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4 p-3 bg-light rounded shadow-sm">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'index' %}" class="btn btn-secondary me-3">
+                        <i class="fas fa-arrow-left"></i> Orqaga
+                    </a>
+
+                    <form action="{% url 'like_post' post.pk %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if user_liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                            <i class="fas fa-heart"></i> {{ post.likes.count }}
+                        </button>
+                    </form>
+                </div>
+
+                {% if user.is_authenticated and post.author == user %}
+                <div>
+                    <a href="{% url 'post_edit' post.pk %}" class="btn btn-warning me-2">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'post_delete' post.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <hr class="my-5">
+
+            <h3 class="mb-4 text-primary"><i class="fas fa-comments"></i> Fikrlar ({{ comments.count }})</h3>
+
+            {% for comment in comments %}
+                <div class="card mb-3 shadow-sm border-0 bg-light">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="fw-bold mb-1 text-primary">@{{ comment.user.username }}</h6>
+                            <small class="text-muted"><i class="far fa-clock"></i> {{ comment.created_at|timesince }} avval</small>
+                        </div>
+                        <p class="mb-0 mt-2 text-dark">{{ comment.text }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-light text-center border">Hali fikrlar yo'q.</div>
+            {% endfor %}
+
+            <hr class="my-4">
+
+            {% if user.is_authenticated %}
+                <div class="card border-0 bg-white shadow-sm p-4 mb-5">
+                    <h4 class="mb-3">Fikr bildirish</h4>
+                    <form action="{% url 'add_comment' post.pk %}" method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <textarea name="text" class="form-control" rows="3" placeholder="Fikringizni shu yerga yozing..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success px-4 py-2">
+                            <i class="fas fa-paper-plane"></i> Yuborish
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="alert alert-warning text-center">
+                    Izoh qoldirish uchun <a href="{% url 'login' %}">Login</a> qiling.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

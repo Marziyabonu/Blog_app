@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-6">
+            <h1 class="display-5 fw-bold">Barcha postlar</h1>
+        </div>
+
+        <div class="col-md-6">
+            <form method="get" action="{% url 'index' %}" class="d-flex shadow-sm">
+                <input type="text" name="q" class="form-control me-2" placeholder="Sarlavha yoki matn bo'yicha qidirish..." value="{{ request.GET.q }}">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-search"></i> Qidirish
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for post in posts %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <span>Rasm yo'q</span>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">{{ post.title }}</h5>
+                    <p class="card-text text-muted">{{ post.content|truncatewords:15 }}</p>
+                    <a href="{% url 'post_detail' post.pk %}" class="btn btn-outline-primary btn-sm">Batafsil o'qish</a>
+                </div>
+
+                <div class="card-footer bg-white border-top-0 d-flex justify-content-between text-muted small">
+                    <div>
+                        <i class="fas fa-heart text-danger"></i> {{ post.likes.count }} |
+                        <i class="fas fa-comments text-primary"></i> {{ post.comments.count }}
+                    </div>
+                    <div>
+                        <i class="fas fa-user"></i> {{ post.author.username }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <h3 class="text-muted">Hech qanday post topilmadi.</h3>
+                <a href="{% url 'index' %}" class="btn btn-link">Barcha postlarga qaytish</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if posts.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if posts.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ posts.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Oldingi</a></li>
+            {% endif %}
+
+            {% for num in posts.paginator.page_range %}
+                <li class="page-item {% if posts.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a>
+                </li>
+            {% endfor %}
+
+            {% if posts.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ posts.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Keyingi</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

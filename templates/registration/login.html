@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card shadow border-0">
+            <div class="card-body p-4 text-center">
+                <h2 class="mb-4"><i class="fas fa-sign-in-alt"></i> Kirish</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3 text-start">
+                        {{ form.as_p }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Tizimga kirish</button>
+                </form>
+                <hr>
+                <p>Hali akkountingiz yo'qmi? <br>
+                <a href="{% url 'register' %}" class="btn btn-outline-success btn-sm mt-2">Yangi hisob ochish</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
